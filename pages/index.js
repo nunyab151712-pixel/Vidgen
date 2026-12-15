@@ -11,16 +11,38 @@ export default function Home() {
     setOut(null);
     setStatus("Submitting...");
 
-    const form = new FormData();
-    if (img) form.append("image", img);
-    form.append("prompt", prompt);
+    let image = null;
+    if (img) {
+      image = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(img);
+      });
+    }
 
-    const res = await fetch("/api/gen", { method: "POST", body: form });
+    const res = await fetch("/api/gen", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, image }),
+    });
     const data = await res.json();
 
     if (data.error) { setStatus(data.error); return; }
-    setStatus("Done");
-    setOut(data.url);
+    if (!data.id) { setStatus("No job id came back"); return; }
+
+    setStatus("Generating... this takes a minute or two");
+
+    const timer = setInterval(async () => {
+      const s = await fetch(`/api/status?id=${data.id}`).then((r) => r.json());
+      if (s.url) {
+        clearInterval(timer);
+        setStatus("Done");
+        setOut(s.url);
+      } else if (s.error) {
+        clearInterval(timer);
+        setStatus(s.error);
+      }
+    }, 5000);
   }
 
   return (
