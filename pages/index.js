@@ -15,7 +15,19 @@ export default function Home() {
     if (img) {
       image = await new Promise((resolve) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
+        reader.onload = () => {
+          const el = new Image();
+          el.onload = () => {
+            const max = 1024;
+            const scale = Math.min(1, max / Math.max(el.width, el.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(el.width * scale);
+            canvas.height = Math.round(el.height * scale);
+            canvas.getContext("2d").drawImage(el, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.85));
+          };
+          el.src = reader.result;
+        };
         reader.readAsDataURL(img);
       });
     }
