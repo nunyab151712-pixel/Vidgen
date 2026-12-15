@@ -9,5 +9,5 @@ export default async function handler(req, res) {
 
   if (c.status === "succeeded") return res.status(200).json({ url: c.content.video_url });
   if (c.status === "failed") return res.status(200).json({ error: "generation failed" });
-  return res.status(200).json({ pending: true });
+  return res.status(200).json({ pending: true, raw: c });
 }
