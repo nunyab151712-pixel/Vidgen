@@ -53,6 +53,8 @@ export default function Home() {
       } else if (s.error) {
         clearInterval(timer);
         setStatus(s.error);
+      } else if (s.raw) {
+        setStatus("Waiting... " + JSON.stringify(s.raw));
       }
     }, 5000);
   }
@@ -70,7 +72,7 @@ export default function Home() {
       <button onClick={generate} style={{ marginTop: 10, padding: 10 }}>
         Generate
       </button>
-      <p>{status}</p>
+      <p style={{ wordBreak: "break-all", fontSize: 13 }}>{status}</p>
       {out && <video src={out} controls style={{ width: "100%", marginTop: 20 }} />}
     </div>
   );
