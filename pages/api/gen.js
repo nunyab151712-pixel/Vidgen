@@ -3,7 +3,12 @@ const BASE = "https://aiapi-pro.com/v1";
 export default async function handler(req, res) {
   const { prompt, image } = req.body;
 
-  const payload = { model: "cogvideox-flash", prompt, resolution: "720p", duration: 6 };
+  const payload = {
+    model: "cogvideox-flash",
+    prompt,
+    resolution: "720p",
+    duration: 6,
+  };
   if (image) payload.image = image;
 
   const submit = await fetch(`${BASE}/video/generations`, {
