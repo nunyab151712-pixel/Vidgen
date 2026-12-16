@@ -2,6 +2,7 @@ const BASE = "https://aiapi-pro.com/v1";
 
 export default async function handler(req, res) {
   const { id } = req.query;
+
   const check = await fetch(`${BASE}/video/generations/${id}`, {
     headers: { Authorization: `Bearer ${process.env.NOVAI_KEY}` },
   });
